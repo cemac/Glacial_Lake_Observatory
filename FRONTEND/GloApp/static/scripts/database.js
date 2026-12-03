@@ -211,6 +211,13 @@ function load_map() {
     /* return if map exists: */
     return;
   };
+  /* define cartodb layer: */
+  var carto_layer = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_2roh_1_d63ca49df98f4bc25f7ebd3d', {
+      'attribution': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      'subdomains': 'abcd'
+    }
+  );
   /* define sentinel-2 layer: */
   var s2_layer = L.tileLayer(
     'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
@@ -221,13 +228,6 @@ function load_map() {
   var esri_layer = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       'attribution': '<a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer" target="_blank">ESRI World Imagery</a>'
-    }
-  );
-  /* define cartodb layer: */
-  var carto_layer = L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_2roh_1_d63ca49df98f4bc25f7ebd3d', {
-      'attribution': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      'subdomains': 'abcd'
     }
   );
   /* define openstreetmap layer: */
@@ -245,9 +245,9 @@ function load_map() {
   );
   /* all tile layers: */
   var tile_layers = {
+    'Carto': carto_layer,
     'Sentinel-2': s2_layer,
     'ESRI World Imagery': esri_layer,
-    'Carto': carto_layer,
     'Open Street Map': osm_layer,
     'Glacial Velocity': gv_layer
   };
@@ -260,7 +260,7 @@ function load_map() {
   var map = L.map(map_div, {
     /* map layers: */
     layers: [
-      s2_layer
+      carto_layer
     ],
     /* map center: */
     center: [
