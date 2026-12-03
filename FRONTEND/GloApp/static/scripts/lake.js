@@ -323,11 +323,11 @@ function load_text() {
   var info_text = '';
   var info_keys = [
     'GLO_ID', 'COMMON_NAME', 'COUNTRY', 'CONNECTIVITY', 'AREA',
-    'EXPANSION_RATE', 'DEPTH_MAX', 'VOLUME'
+    'EXPANSION_RATE', 'EXPANSION_RATE_SIGNIFICANCE', 'DEPTH_MAX', 'VOLUME'
   ];
   var info_labels = [
     'GLO ID', 'Common name', 'Country', 'Connectivity', 'Area',
-    'Expansion rate', 'Maximum depth', 'Volume'
+    'Expansion rate', 'Expansion rate significance', 'Maximum depth', 'Volume'
   ];
   for (var i = 0; i < info_keys.length; i++) {
     var info_key = info_keys[i];
@@ -341,8 +341,23 @@ function load_text() {
                    info_data.toFixed(3) + ' km² (' + info_extra + ')</span>';
     } else if (info_key == 'EXPANSION_RATE') {
       var info_extra = page_data['lake']['EXPANSION_RATE_UNCERTAINTY'];
+      var info_extra_more = page_data['lake']['EXPANSION_RATE_PER'];
+      if (info_extra_more != null) {
+        info_text += '<span><label>' + info_labels[i] + ':</label> ' +
+                     info_data + ' km²/year (+/-' + info_extra + ')' +
+                     ', ' + info_extra_more.toFixed(1) + '%</span>';
+      } else {
+        info_text += '<span><label>' + info_labels[i] + ':</label> ' +
+                     info_data + ' km²/year (+/-' + info_extra + ')</span>';
+      };
+    } else if (info_key == 'EXPANSION_RATE_SIGNIFICANCE') {
+      if (info_data == true) {
+        info_data = 'True';
+      } else {
+        info_data = 'False';
+      };
       info_text += '<span><label>' + info_labels[i] + ':</label> ' +
-                   info_data + ' km²/year (+/-' + info_extra + ')</span>';
+                   info_data + '</span>';
     } else if (info_key == 'DEPTH_MAX') {
       info_text += '<span><label>' + info_labels[i] + ':</label> ' +
                    info_data + ' m</span>';
