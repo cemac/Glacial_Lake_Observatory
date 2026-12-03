@@ -219,12 +219,6 @@ function load_map() {
       'subdomains': 'abcd'
     }
   );
-  /* define sentinel-2 layer: */
-  var s2_layer = L.tileLayer(
-    'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
-      'attribution': '<a href="https://s2maps.eu/" target="_blank">Sentinel-2 cloudless (2024)</a>'
-    }
-  );
   /* define esri layer: */
   var esri_layer = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -237,6 +231,12 @@ function load_map() {
       'attribution': '&copy; <a href="https://osm.org/copyright" target="_blank">OpenStreetMap</a> contributors'
     }
   );
+  /* define sentinel-2 layer: */
+  var s2_layer = L.tileLayer(
+    'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
+      'attribution': '<a href="https://s2maps.eu/" target="_blank">Sentinel-2 cloudless (2024)</a>'
+    }
+  );
   /* define its_live glacial velocity layer: */
   var gv_layer = L.tileLayer(
     'https://its-live-data.s3-us-west-2.amazonaws.com/velocity_mosaic/v2/static/v_tiles_global/{z}/{x}/{y}.png', {
@@ -247,9 +247,9 @@ function load_map() {
   /* all tile layers: */
   var tile_layers = {
     'Carto': carto_layer,
-    'Sentinel-2': s2_layer,
     'ESRI World Imagery': esri_layer,
     'Open Street Map': osm_layer,
+    'Sentinel-2': s2_layer,
     'Glacial Velocity': gv_layer
   };
   /* init min / max lat / lon: */

@@ -565,10 +565,11 @@ function geometry_plot(data) {
     /* return if map exists: */
     return;
   };
-  /* define sentinel-2 layer: */
-  var s2_layer = L.tileLayer(
-    'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
-      'attribution': '<a href="https://s2maps.eu/" target="_blank">Sentinel-2 cloudless (2024)</a>'
+  /* define cartodb layer: */
+  var carto_layer = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_2roh_1_d63ca49df98f4bc25f7ebd3d', {
+      'attribution': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      'subdomains': 'abcd'
     }
   );
   /* define esri layer: */
@@ -577,17 +578,16 @@ function geometry_plot(data) {
       'attribution': '<a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer" target="_blank">ESRI World Imagery</a>'
     }
   );
-  /* define cartodb layer: */
-  var carto_layer = L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_2roh_1_d63ca49df98f4bc25f7ebd3d', {
-      'attribution': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      'subdomains': 'abcd'
-    }
-  );
   /* define openstreetmap layer: */
   var osm_layer = L.tileLayer(
     'https://{s}.tile.osm.org/{z}/{x}/{y}.png', {
       'attribution': '&copy; <a href="https://osm.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+    }
+  );
+  /* define sentinel-2 layer: */
+  var s2_layer = L.tileLayer(
+    'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
+      'attribution': '<a href="https://s2maps.eu/" target="_blank">Sentinel-2 cloudless (2024)</a>'
     }
   );
   /* define its_live glacial velocity layer: */
@@ -599,10 +599,10 @@ function geometry_plot(data) {
   );
   /* all tile layers: */
   var tile_layers = {
-    'Sentinel-2': s2_layer,
-    'ESRI World Imagery': esri_layer,
     'Carto': carto_layer,
+    'ESRI World Imagery': esri_layer,
     'Open Street Map': osm_layer,
+    'Sentinel-2': s2_layer,
     'Glacial Velocity': gv_layer
   };
   /* init polygon layers: */
@@ -670,7 +670,7 @@ function geometry_plot(data) {
   var map = L.map(map_div, {
     /* map layers: */
     layers: [
-      s2_layer
+      esri_layer
     ],
     /* map center: */
     center: [
