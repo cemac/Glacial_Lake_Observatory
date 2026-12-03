@@ -11,13 +11,14 @@ var page_data = {
   'lake_markers': [],
   /* map color map (R viridis mako): */
   'map_colormap': {
-    'min': -0.0006,
-    'max': 0.0006,
-    'decimals': 4,
+    'min': -12,
+    'max': 12,
+    'decimals': 0,
     'colors': [
-      "#def5e5ff", "#a0dfb9ff", "#54c9adff", "#38aaacff", "#348aa6ff", "#366a9fff",
-      "#40498eff", "#3b2f5eff", "#28192fff", "#0b0405ff"
-    ]
+      '#3b4cc0', '#5a78e4', '#7b9ff9', '#9ebeff', '#c0d4f5',
+      '#dddcdc', '#f2cbb7', '#f7ad90', '#ee8468', '#d65244',
+      '#b40426'
+    ],
   },
   /* area selector goes here: */
   'area_select': null,
@@ -303,7 +304,7 @@ function load_map() {
   };
   map_title.addTo(map);
   /* update map title: */
-  var my_title = 'Expansion rate (km²/year)';
+  var my_title = 'Expansion rate (%)';
   map_title.update(my_title);
   /* add colormap: */
   var colormap_src = draw_colormap();
@@ -746,6 +747,7 @@ function update_map() {
     var lake_connectivity = lake['CONNECTIVITY'];
     var lake_area = lake['AREA'];
     var lake_expansion_rate = lake['EXPANSION_RATE'];
+    var lake_expansion_per = lake['EXPANSION_RATE_PER'];
     var lake_expansion_uncertainty = lake['EXPANSION_RATE_UNCERTAINTY'];
     var lake_depth_max = lake['DEPTH_MAX'];
     var lake_volume = lake['VOLUME'];
@@ -758,7 +760,7 @@ function update_map() {
     if (lake_area != null) { lake_text += '<br>• Area: ' + lake_area.toFixed(3) + ' km²'; };
     if ((lake_expansion_rate != null) && (lake_expansion_uncertainty != null)) {
       lake_text += '<br>• Expansion rate: ' + lake_expansion_rate + ' km²/year (+/-' +
-                   lake_expansion_uncertainty + ')';
+                   lake_expansion_uncertainty + '), ' + lake_expansion_per.toFixed(1) + '%';
     };
     if (lake_depth_max != null) { lake_text += '<br>• Maximum depth: ' + lake_depth_max.toFixed(0) + ' m'; };
     if ((lake_volume != null) && (lake_volume_year != null)) {
@@ -766,14 +768,20 @@ function update_map() {
                    ' m³ (' + lake_volume_year + ')';
     };
     /* get color for this polygon: */
-    var poly_color = value_to_color(lake_expansion_rate);
+    var poly_color = value_to_color(lake_expansion_per);
+    var poly_line_color = '#8a8a8a';
+    if (lake_expansion_per > 1) {
+      poly_line_color = '#b40426';
+    } else if (lake_expansion_per < -1) {
+      poly_line_color = '#3b4cc0';
+    };
     /* draw polygon: */
     var lake_marker = new L.circleMarker([lake_lat, lake_lon],{
       radius: 5,
       stroke: true,
       weight: 1,
       opacity: 0.6,
-      color: '#39ffff',
+      color: poly_line_color,
       fill: true,
       fillOpacity: 0.8,
       fillColor: poly_color
