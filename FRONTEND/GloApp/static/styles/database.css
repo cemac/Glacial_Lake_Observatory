@@ -243,7 +243,11 @@ table {
 
 table.dataTable tbody th,
 table.dataTable tbody td {
-  padding: 0.2em 0.2em;
+  padding: 0.1em 0.1em;
+}
+
+table.dataTable th {
+  max-width: 9em;
 }
 
 .lakes_table_tr:hover {
@@ -254,25 +258,31 @@ table.dataTable tbody td {
   color: #000000;
 }
 
-@media only screen and (max-width: 1100px) {
+@media only screen and (max-width: 1190px) {
   .th_volume, .td_volume {
     display: none;
   }
 }
 
-@media only screen and (max-width: 975px) {
+@media only screen and (max-width: 1100px) {
   .th_depth, .td_depth {
     display: none;
   }
 }
 
-@media only screen and (max-width: 950px) {
+@media only screen and (max-width: 975px) {
+  .th_expansion_per, .td_expansion_per {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 900px) {
   .th_expansion, .td_expansion {
     display: none;
   }
 }
 
-@media only screen and (max-width: 850px) {
+@media only screen and (max-width: 825px) {
   .th_area, .td_area {
     display: none;
   }

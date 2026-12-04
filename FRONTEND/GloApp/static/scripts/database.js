@@ -744,18 +744,18 @@ function load_data_table() {
         'targets': [-1]
       }, {
         'type': 'num',
-        'targets': [4, 5, 6, 7]
+        'targets': [4, 5, 6, 7, 8]
       }, {
         'render': function (data, type, row, meta) {
           if (type == 'sort') {
-            return row[8];
+            return row[9];
           };
           return data;
         },
-        'targets': [7]
+        'targets': [8]
       }, {
         'visible': false,
-        'targets': [8]
+        'targets': [9]
       }],
       'order': [[0, 'asc']],
       'paging': true,
