@@ -113,7 +113,7 @@ var lakes_data = {{ lakes | replace('None', 'null') | replace('True', 'true') | 
       <div id="slider_expansion_text"
            class="db_slider_text">
         <span id="slider_expansion_title"
-              class="db_slider_title">Expansion Rate:</span>
+              class="db_slider_title">Expansion Rate (km²/year):</span>
         <span id="slider_expansion_value"
               class="db_slider_value"></span>
       </div>
@@ -121,6 +121,21 @@ var lakes_data = {{ lakes | replace('None', 'null') | replace('True', 'true') | 
            class="db_slider">
       </div>
     </div>
+    <div id="filter_expansion_per"
+         class="db_filter_div db_slider_div flex_grow">
+      <div id="slider_expansion_per_text"
+           class="db_slider_text">
+        <span id="slider_expansion_per_title"
+              class="db_slider_title">Expansion Rate (%):</span>
+        <span id="slider_expansion_per_value"
+              class="db_slider_value"></span>
+      </div>
+      <div id="slider_expansion_per"
+           class="db_slider">
+      </div>
+    </div>
+  </div>
+  <div class="db_content_row db_filter_row db_row_wrap flex_start">
     <div id="filter_expansionsig"
          class="db_filter_div db_slider_div flex_grow">
       <div id="filter_expansionsig_text"
@@ -142,8 +157,6 @@ var lakes_data = {{ lakes | replace('None', 'null') | replace('True', 'true') | 
         <label for="check_expansionsig_false">False</label>
       </div>
     </div>
-  </div>
-  <div class="db_content_row db_filter_row db_row_wrap flex_start">
     <div id="filter_connectivity"
          class="db_filter_div db_slider_div flex_grow">
       <div id="filter_connectivity_text"
@@ -165,6 +178,8 @@ var lakes_data = {{ lakes | replace('None', 'null') | replace('True', 'true') | 
         <label for="check_connectivity_ngf">Non Glacier-fed</label>
       </div>
     </div>
+  </div>
+  <div class="db_content_row db_filter_row db_row_wrap flex_start">
     <div id="filter_data"
          class="db_filter_div db_slider_div flex_grow">
       <div id="filter_data_text"

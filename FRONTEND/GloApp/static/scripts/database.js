@@ -60,6 +60,16 @@ var page_data = {
       'lo': 0,
       'hi': 10
     },
+    'expansion_per': {
+      'el': document.getElementById('slider_expansion_per'),
+      'value_el': document.getElementById('slider_expansion_per_value'),
+      'step': 0.5,
+      'margin': 0.005,
+      'min': 0,
+      'max': 10,
+      'lo': 0,
+      'hi': 10
+    },
     'expansionsig_true': {
       'el': document.getElementById('check_expansionsig_true')
     },
@@ -434,6 +444,7 @@ function load_filters() {
   let areas = [];
   let volumes = [];
   let expansions = [];
+  let expansion_pers = [];
   /* loop through lakes: */
   for (let i = 0; i < lakes_data.length; i++) {
     /* get lake id: */
@@ -442,6 +453,7 @@ function load_filters() {
     var lake_area = lake['AREA'];
     var lake_volume = lake['VOLUME'];
     var lake_expansion = lake['EXPANSION_RATE'];
+    var lake_expansion_per = lake['EXPANSION_RATE_PER'];
     /* store numeric values: */
     if (isFinite(lake_area)) {
       areas.push(lake_area);
@@ -451,6 +463,9 @@ function load_filters() {
     };
     if (isFinite(lake_expansion)) {
       expansions.push(lake_expansion);
+    };
+    if (isFinite(lake_expansion_per)) {
+      expansion_pers.push(lake_expansion_per);
     };
   };
   /* store mins and maxs ... area: */
@@ -483,6 +498,16 @@ function load_filters() {
   ) * expansion_step;
   page_data['filters']['expansion']['lo'] = page_data['filters']['expansion']['min'];
   page_data['filters']['expansion']['hi'] = page_data['filters']['expansion']['max'];
+  /* expansion_per rate: */
+  let expansion_per_step = page_data['filters']['expansion_per']['step'];
+  page_data['filters']['expansion_per']['min'] = Math.floor(
+    parseFloat((Math.min.apply(null, expansion_pers)).toFixed(1)) / expansion_per_step
+  ) * expansion_per_step;
+  page_data['filters']['expansion_per']['max'] = Math.ceil(
+    parseFloat((Math.max.apply(null, expansion_pers)).toFixed(1)) / expansion_per_step
+  ) * expansion_per_step;
+  page_data['filters']['expansion_per']['lo'] = page_data['filters']['expansion_per']['min'];
+  page_data['filters']['expansion_per']['hi'] = page_data['filters']['expansion_per']['max'];
   /* add area filter. get html element: */
   let area_el = page_data['filters']['area']['el'];
   let area_value_el = page_data['filters']['area']['value_el'];
@@ -619,6 +644,53 @@ function load_filters() {
       expansion_value_el.innerHTML = value_lo + ' km²/year to ' + value_hi + ' km²/year';
     });
   };
+  /* add expansion_per filter. get html element: */
+  let expansion_per_el = page_data['filters']['expansion_per']['el'];
+  let expansion_per_value_el = page_data['filters']['expansion_per']['value_el'];
+  let expansion_per_margin = page_data['filters']['expansion_per']['margin'];
+  if (expansion_per_el.noUiSlider == undefined){
+    /* create slider: */
+    let slider_lo = page_data['filters']['expansion_per']['lo'];
+    let slider_hi = page_data['filters']['expansion_per']['hi'];
+    noUiSlider.create(expansion_per_el, {
+      'start': [slider_lo, slider_hi],
+      'range': {
+        'min': slider_lo,
+        'max': slider_hi
+      },
+      'format': {
+        'to': function(value) { return value.toFixed(3); },
+        'from': function(value) { return Number(parseFloat(value).toFixed(3)); }
+      },
+      'connect': true,
+      'step': expansion_per_step,
+      'margin': expansion_per_margin,
+      'tooltips': false
+    });
+    /* set value: */
+    expansion_per_value_el.innerHTML = slider_lo + ' % to ' + slider_hi + ' %';
+    /* add change listener: */
+    expansion_per_el.noUiSlider.on('change', function() {
+      /* get values: */
+      let value_lo = parseFloat(expansion_per_el.noUiSlider.get()[0]);
+      let value_hi = parseFloat(expansion_per_el.noUiSlider.get()[1]);
+      /* store the values: */
+      page_data['filters']['expansion_per']['lo'] = value_lo;
+      page_data['filters']['expansion_per']['hi'] = value_hi;
+      /* update data: */
+      update_data();
+      /* display the value: */
+      expansion_per_value_el.innerHTML = value_lo + ' % to ' + value_hi + ' %';
+    });
+    /* add slide listener: */
+    expansion_per_el.noUiSlider.on('slide', function() {
+      /* get values: */
+      let value_lo = parseFloat(expansion_per_el.noUiSlider.get()[0]);
+      let value_hi = parseFloat(expansion_per_el.noUiSlider.get()[1]);
+      /* display the value: */
+      expansion_per_value_el.innerHTML = value_lo + ' % to ' + value_hi + ' %';
+    });
+  };
   /* add expansion significance filters. get html elements: */
   let expansionsig_true_el = page_data['filters']['expansionsig_true']['el'];
   let expansionsig_false_el = page_data['filters']['expansionsig_false']['el'];
@@ -753,6 +825,7 @@ function update_map() {
     var lake_volume = lake['VOLUME'];
     var lake_volume_year = lake['VOLUME_YEAR'];
     var lake_url = window.location.href + '/lake/' + lake_name;
+    lake_url = lake_url.replace('//lake', '/lake');
     var lake_text = '<b>' + lake_name + '</b>';
     if (lake_alt_name != null) { lake_text += '<br>• Common name: ' + lake_alt_name; };
     if (lake_country != null) { lake_text += '<br>• Country: ' + lake_country; };
@@ -849,7 +922,7 @@ function update_data() {
       if (lake_area == null) {
         continue;
       };
-      /* check if lake area is wihtin required bounds: */
+      /* check if lake area is within required bounds: */
       if ((area_lo <= lake_area) && (lake_area <= area_hi)) {
         /* store lake id: */
         lake_ids_area.push(lake_id);
@@ -882,7 +955,7 @@ function update_data() {
       if (lake_volume == null) {
         continue;
       };
-      /* check if lake volume is wihtin required bounds: */
+      /* check if lake volume is within required bounds: */
       if ((volume_lo <= lake_volume) && (lake_volume <= volume_hi)) {
         /* store lake id: */
         lake_ids_volume.push(lake_id);
@@ -915,7 +988,7 @@ function update_data() {
       if (lake_expansion == null) {
         continue;
       };
-      /* check if lake expansion is wihtin required bounds: */
+      /* check if lake expansion is within required bounds: */
       if ((expansion_lo <= lake_expansion) && (lake_expansion <= expansion_hi)) {
         /* store lake id: */
         lake_ids_expansion.push(lake_id);
@@ -923,6 +996,39 @@ function update_data() {
     };
     /* update lake ids: */
     lake_ids = lake_ids_expansion;
+  };
+
+  /* expansion_per filter: */
+  let expansion_per_slider = page_data['filters']['expansion_per']['el'];
+  let expansion_per_min = page_data['filters']['expansion_per']['min'];
+  let expansion_per_max = page_data['filters']['expansion_per']['max'];
+  let [expansion_per_lo, expansion_per_hi] = expansion_per_slider.noUiSlider.get();
+  /* only filter by expansion_per if slider has been set ... : */
+  if ((expansion_per_lo != expansion_per_min) || (expansion_per_hi != expansion_per_max)) {
+    /* store new lake ids here: */
+    let lake_ids_expansion_per = [];
+    /* loop through lakes: */
+    for (let i = 0; i < lakes_data.length; i++) {
+      /* get lake info: */
+      let lake = lakes_data[i];
+      /* check id first: */
+      let lake_id = lake['GLO_ID'];
+      if (lake_ids.indexOf(lake_id) < 0) {
+        continue;
+      };
+      /* check for lake expansion_per: */
+      let lake_expansion_per = lake['EXPANSION_RATE_PER'];
+      if (lake_expansion_per == null) {
+        continue;
+      };
+      /* check if lake expansion_per is within required bounds: */
+      if ((expansion_per_lo <= lake_expansion_per) && (lake_expansion_per <= expansion_per_hi)) {
+        /* store lake id: */
+        lake_ids_expansion_per.push(lake_id);
+      };
+    };
+    /* update lake ids: */
+    lake_ids = lake_ids_expansion_per;
   };
 
   /* get lake id from map, if an area is selected: */
