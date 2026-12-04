@@ -670,7 +670,7 @@ function geometry_plot(data) {
   var map = L.map(map_div, {
     /* map layers: */
     layers: [
-      esri_layer
+      s2_layer
     ],
     /* map center: */
     center: [
